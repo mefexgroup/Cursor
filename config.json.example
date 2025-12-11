@@ -1,0 +1,19 @@
+{
+  "mariadb": {
+    "host": "localhost",
+    "port": 3306,
+    "user": "replicator",
+    "password": "your_password",
+    "database": "your_database"
+  },
+  "clickhouse": {
+    "host": "localhost",
+    "port": 9000,
+    "user": "default",
+    "password": "",
+    "database": "replicated_db"
+  },
+  "server_id": 100,
+  "position_file": "position.json",
+  "tables": []
+}

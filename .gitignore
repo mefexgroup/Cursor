@@ -1,0 +1,7 @@
+config.json
+position.json
+*.log
+data/
+__pycache__/
+*.pyc
+.env
