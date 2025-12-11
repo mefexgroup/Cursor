@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  replicator:
+    build: .
+    container_name: mariadb-clickhouse-replicator
+    restart: unless-stopped
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./data:/app/data
+      - ./replication.log:/app/replication.log
+    environment:
+      - TZ=UTC
+    depends_on:
+      - mariadb
+      - clickhouse
+    networks:
+      - replication-network
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: mariadb-source
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: source_db
+      MYSQL_USER: replicator
+      MYSQL_PASSWORD: replicator_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    command: --log-bin=mysql-bin --server-id=1 --binlog-format=ROW
+    networks:
+      - replication-network
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse-target
+    restart: unless-stopped
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    networks:
+      - replication-network
+
+volumes:
+  mariadb-data:
+  clickhouse-data:
+
+networks:
+  replication-network:
+    driver: bridge
